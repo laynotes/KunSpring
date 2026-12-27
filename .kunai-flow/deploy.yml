@@ -27,7 +27,7 @@ jobs:
     name: 编译 · windows
     target: local
     toolchain:
-      jdk: '17'
+      jdk: '21'
       maven: '3.9'
     env:
       BUILD_OS: windows
