@@ -1,0 +1,11 @@
+name: KunSpring 快速构建
+toolchain:
+  jdk: '21'
+  maven: '3.9'
+artifacts:
+  - kun-spring.tar.gz
+jobs:
+  build:
+    steps:
+      - name: 构建（跳过测试）
+        run: mvn -B package -DskipTests && tar -czf kun-spring.tar.gz -C target kun-spring-0.1.0.jar

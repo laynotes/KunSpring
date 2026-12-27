@@ -1,0 +1,9 @@
+name: KunSpring 单元测试
+toolchain:
+  jdk: '21'
+  maven: '3.9'
+jobs:
+  test:
+    steps:
+      - name: 运行单元测试
+        run: mvn -B test
