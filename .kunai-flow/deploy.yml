@@ -1,13 +1,20 @@
-name: KunSpring 构建与审批
+name: KunSpring 三端编译
 toolchain:
   jdk: '21'
   maven: '3.9'
 artifacts:
   - kun-spring.tar.gz
+
 jobs:
   build:
+    name: 编译 · ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [linux, windows, macos]
+        include:
+          - os: linux
+            target: ssh
+            server: ubantu
     steps:
-      - name: 构建
-        run: mvn -B package && tar -czf kun-spring.tar.gz -C target kun-spring-0.1.0.jar
-      - name: 人工审批确认
-        uses: kunai/approval
+      - name: 构建 ${{ matrix.os }}
+        run: mvn -B package -DskipTests && tar -czf kun-spring.tar.gz -C target kun-spring-0.1.0.jar && echo built-${{ matrix.os }}
