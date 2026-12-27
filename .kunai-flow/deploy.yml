@@ -1,7 +1,15 @@
 name: KunSpring 三端编译
 
 jobs:
+  prepare:
+    name: 前置准备
+    target: local
+    steps:
+      - name: 前置环境检查
+        run: echo "prepare ok"
+
   build-linux:
+    needs: [prepare]
     name: 编译 · linux
     target: ssh
     server: ubantu
@@ -24,6 +32,7 @@ jobs:
           remote_dir: /home/laycoding/ftp/linux
 
   build-windows:
+    needs: [prepare]
     name: 编译 · windows
     target: local
     toolchain:
@@ -45,6 +54,7 @@ jobs:
           remote_dir: /home/laycoding/ftp/windows
 
   build-macos:
+    needs: [prepare]
     name: 编译 · macos
     target: local
     toolchain:
@@ -63,3 +73,11 @@ jobs:
           server_id: 01a2b72e-9693-715b-9087-ffae45ffcf08
           local: kun-spring-macos.tar.gz
           remote_dir: /home/laycoding/ftp/macos
+
+  approve:
+    needs: [build-linux, build-windows, build-macos]
+    name: 统一审批
+    target: local
+    steps:
+      - name: 发布前审批确认
+        uses: kunai/approval
