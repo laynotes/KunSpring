@@ -1,20 +1,65 @@
 name: KunSpring 三端编译
-toolchain:
-  jdk: '21'
-  maven: '3.9'
-artifacts:
-  - kun-spring.tar.gz
 
 jobs:
-  build:
-    name: 编译 · ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [linux, windows, macos]
-        include:
-          - os: linux
-            target: ssh
-            server: ubantu
+  build-linux:
+    name: 编译 · linux
+    target: ssh
+    server: ubantu
+    toolchain:
+      jdk: '21'
+      maven: '3.9'
+    env:
+      BUILD_OS: linux
+      MAVEN_OPTS: -Xmx2g
+    artifacts:
+      - kun-spring-linux.tar.gz
     steps:
-      - name: 构建 ${{ matrix.os }}
-        run: mvn -B package -DskipTests && tar -czf kun-spring.tar.gz -C target kun-spring-0.1.0.jar && echo built-${{ matrix.os }}
+      - name: 构建
+        run: mvn -B package -DskipTests && tar -czf kun-spring-linux.tar.gz -C target kun-spring-0.1.0.jar
+      - name: 上传 FTP
+        uses: kunai/upload
+        with:
+          server_id: 01a2b72e-9693-715b-9087-ffae45ffcf08
+          local: kun-spring-linux.tar.gz
+          remote_dir: /home/laycoding/ftp/linux
+
+  build-windows:
+    name: 编译 · windows
+    target: local
+    toolchain:
+      jdk: '17'
+      maven: '3.9'
+    env:
+      BUILD_OS: windows
+      MAVEN_OPTS: -Xmx2g
+    artifacts:
+      - kun-spring-windows.zip
+    steps:
+      - name: 构建
+        run: mvn -B package -DskipTests && tar -czf kun-spring-windows.zip -C target kun-spring-0.1.0.jar
+      - name: 上传 FTP
+        uses: kunai/upload
+        with:
+          server_id: 01a2b72e-9693-715b-9087-ffae45ffcf08
+          local: kun-spring-windows.zip
+          remote_dir: /home/laycoding/ftp/windows
+
+  build-macos:
+    name: 编译 · macos
+    target: local
+    toolchain:
+      jdk: '21'
+      maven: '3.9'
+    env:
+      BUILD_OS: macos
+    artifacts:
+      - kun-spring-macos.tar.gz
+    steps:
+      - name: 构建
+        run: mvn -B package -DskipTests && tar -czf kun-spring-macos.tar.gz -C target kun-spring-0.1.0.jar
+      - name: 上传 FTP
+        uses: kunai/upload
+        with:
+          server_id: 01a2b72e-9693-715b-9087-ffae45ffcf08
+          local: kun-spring-macos.tar.gz
+          remote_dir: /home/laycoding/ftp/macos
